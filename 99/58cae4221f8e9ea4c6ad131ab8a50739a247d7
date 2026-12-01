@@ -1,0 +1,36 @@
+.github/ISSUE_TEMPLATE/feature_request.yml
+  s_cedd52633b7876::t_1a0a3e2b57ae64 1-35
+.github/ISSUE_TEMPLATE/bug_report.yml
+  s_cedd52633b7876::t_c30c08063b2547 1-88
+CONTRIBUTING.md
+  s_343a750c8f851b::t_8728daec4cd54a 8,39
+  s_cedd52633b7876::t_fadb4503d193a4 1-7,9-38,40-56
+.github/ISSUE_TEMPLATE/config.yml
+  s_cedd52633b7876::t_849b3519221e4c 1-8
+.github/SECURITY.md
+  s_cedd52633b7876::t_bb1838482c3050 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9958cae4221f8e9ea4c6ad131ab8a50739a247d7",
+  "prompts": {},
+  "sessions": {
+    "s_343a750c8f851b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "62592e2c-feb0-418c-8e7b-fe6456e537be",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "TheophileDiot <tdiot@bunkerity.com>"
+    },
+    "s_cedd52633b7876": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "15ee0b3e-63a4-4c4c-8026-a665af90d083",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "TheophileDiot <tdiot@bunkerity.com>"
+    }
+  }
+}
