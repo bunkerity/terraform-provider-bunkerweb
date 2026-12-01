@@ -1,0 +1,18 @@
+# Copyright Bunkerity 2025, 2026
+# SPDX-License-Identifier: MPL-2.0
+
+extends: plumber:default
+version: "2.0"
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      # The default policy already trusts actions/*, github/*, hashicorp/*, goreleaser/*,
+      # golangci/*, ossf/* and getplumber/*. These two fall below its star threshold, so each
+      # is trusted by exact owner/repo (never an owner wildcard). Both are pinned by full
+      # commit SHA in the workflows.
+      trustedGithubActions:
+        # Imports the GPG key that signs the release checksums (release.yml).
+        - crazy-max/ghaction-import-gpg
+        # Locks stale issues and pull requests (lock.yml, managed by HashiCorp's template).
+        - dessant/lock-threads

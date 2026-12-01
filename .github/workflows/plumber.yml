@@ -1,0 +1,45 @@
+name: Plumber CI/CD security scan
+
+# Runs directly on its own events; no other workflow calls it, so a push or pull request
+# produces exactly one `plumber-report` artifact (the name is immutable per run).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 9 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plumber:
+    name: Analyze GitHub Actions workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # the pinned action reads workflow states and run logs
+      security-events: write # upload SARIF to code scanning (off on pull requests)
+      id-token: write # OIDC identity required by score-push (off on pull requests)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github
+            .plumber.yaml
+          persist-credentials: false
+      - name: Run Plumber
+        uses: getplumber/plumber@ec8cb3a7edd6a324b33e85109b627b2df6023d94 # v0.7.23
+        with:
+          verify-attestation: true
+          config-file: .plumber.yaml
+          min-score: B
+          soft-fail: false
+          upload-sarif: ${{ github.event_name != 'pull_request' }}
+          score-push: ${{ github.event_name != 'pull_request' }}
+          upload-artifacts: true
