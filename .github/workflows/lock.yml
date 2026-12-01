@@ -1,14 +1,23 @@
 # DO NOT EDIT - This GitHub Workflow is managed by automation
 # https://github.com/hashicorp/terraform-devex-repos
+# Local hardening on top of the managed template: empty default token permissions, job-level
+# grants and a job timeout. Re-apply them if the automation overwrites this file.
 name: 'Lock Threads'
 
 on:
   schedule:
     - cron: '43 20 * * *'
 
+permissions: {}
+
 jobs:
   lock:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # dessant/lock-threads locks closed issues and pull requests.
+      issues: write
+      pull-requests: write
     steps:
       # NOTE: When TSCCR updates the GitHub action version, update the template workflow file to avoid drift:
       # https://github.com/hashicorp/terraform-devex-repos/blob/main/modules/repo/workflows/lock.tftpl
