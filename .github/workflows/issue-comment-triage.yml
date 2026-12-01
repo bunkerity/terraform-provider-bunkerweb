@@ -1,21 +1,32 @@
 # DO NOT EDIT - This GitHub Workflow is managed by automation
 # https://github.com/hashicorp/terraform-devex-repos
+# Local hardening on top of the managed template: empty default token permissions, job-level
+# grants, a job timeout and the event fields passed through env. Re-apply them if the automation
+# overwrites this file.
 name: Issue Comment Triage
 
 on:
   issue_comment:
     types: [created]
 
+permissions: {}
+
 jobs:
   issue_comment_triage:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # `gh issue edit` / `gh pr edit` change labels; no checkout, so no contents access.
+      issues: write
+      pull-requests: write
     env:
       # issue_comment events are triggered by comments on issues and pull requests. Checking the
       # value of github.event.issue.pull_request tells us whether the issue is an issue or is
       # actually a pull request, allowing us to dynamically set the gh subcommand:
       # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#issue_comment-on-issues-only-or-pull-requests-only
       COMMAND: ${{ github.event.issue.pull_request && 'pr' || 'issue' }}
+      ISSUE_URL: ${{ github.event.issue.html_url }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: 'Remove waiting-response on comment'
-        run: gh ${{ env.COMMAND }} edit ${{ github.event.issue.html_url }} --remove-label waiting-response
+        run: gh "$COMMAND" edit "$ISSUE_URL" --remove-label waiting-response
