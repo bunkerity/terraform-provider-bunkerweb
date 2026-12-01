@@ -4,22 +4,28 @@ name: Tests
 # This GitHub action runs your tests for each pull request and push.
 # Optionally, you can turn it on using a schedule for regular testing.
 on:
+  # No paths-ignore on pull requests: every PR must produce the required `Tests passed` result.
   pull_request:
-    paths-ignore:
-      - 'README.md'
+  # Called by release.yml so publication waits for these tests.
+  workflow_call:
+  # Branches only: a tag push already runs these tests through release.yml.
   push:
+    branches: ['**']
     paths-ignore:
       - 'README.md'
 
-# Testing only needs permissions to read the repository contents.
+# Testing only needs permissions to read the repository contents. Every job repeats this
+# grant so a job added later cannot silently inherit more.
 permissions:
   contents: read
 
-# Cancel superseded in-progress runs for the same ref on pull requests; never cancel
-# pushes (so every commit to a branch is fully tested).
+# Cancel superseded in-progress runs for the same branch or pull request; never cancel
+# tag runs. When release.yml calls this workflow, `github.workflow` is the caller's name
+# ("Release"), so the group differs from a direct run on the same tag and the two cannot
+# cancel each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-tests-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   # Ensure project builds before running testing matrix
@@ -27,8 +33,12 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: 'go.mod'
@@ -43,8 +53,12 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: 'go.mod'
@@ -65,6 +79,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -77,6 +93,8 @@ jobs:
           - '1.17.2'   # latest stable Terraform CLI; custom manager keeps this current (floor/gate legs above stay static)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: 'go.mod'
@@ -90,3 +108,22 @@ jobs:
           TF_ACC: "1"
         run: go test -v -cover ./internal/provider/
         timeout-minutes: 10
+
+  # One stable name for the branch ruleset's required check, whatever the matrix holds.
+  # `if: always()` runs it after a failed or cancelled need, which a skipped job would not.
+  tests-passed:
+    name: Tests passed
+    if: always()
+    needs: [build, generate, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail unless every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS"
+          if echo "$NEEDS" | grep -Eq '"result": "(failure|cancelled|skipped)"'; then
+            exit 1
+          fi

@@ -8,19 +8,39 @@ on:
     tags:
       - 'v*'
 
-# Releases need permissions to read and write the repository contents.
-# GitHub considers creating releases and uploading assets as writing contents.
-permissions:
-  contents: write
+# No default token permissions: the single job below declares what it needs.
+permissions: {}
 
 jobs:
+  # Publication waits for the full test workflow on the tagged commit.
+  tests:
+    name: Tests
+    uses: ./.github/workflows/test.yml
+    permissions:
+      # The called workflow only checks out and reads the repository; a called workflow can
+      # never hold more than the caller grants.
+      contents: read
+
   goreleaser:
+    needs: tests
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # GitHub considers creating releases, uploading assets and publishing the draft as
+      # writing contents.
+      contents: write
+      # Sign the build provenance attestation with the workflow's OIDC identity.
+      id-token: write
+      # Store the attestation next to the repository.
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Allow goreleaser to access older tag information.
           fetch-depth: 0
+          # GoReleaser talks to the GitHub API with GITHUB_TOKEN; it never pushes through git,
+          # so the checkout does not need to keep the token in .git/config.
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: 'go.mod'
@@ -39,3 +59,17 @@ jobs:
           # GitHub sets the GITHUB_TOKEN secret automatically.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
+      # The Terraform Registry verifies the GPG-signed SHA256SUMS; this adds a signed
+      # build provenance record for the same files, verifiable with `gh attestation verify`.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.zip
+            dist/*_SHA256SUMS
+      # GoReleaser creates a draft release (`release.draft` in .goreleaser.yml), so nothing is
+      # public until the signed checksums and the attestation exist. Publish it last.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
