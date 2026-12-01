@@ -1,0 +1,88 @@
+name: 🐛 Bug Report
+description: Create a report to help us reproduce and fix the bug
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        #### Before submitting a bug, please make sure the issue hasn't been already addressed by searching through [the existing and past issues](https://github.com/bunkerity/terraform-provider-bunkerweb/issues?q=is%3Aissue+sort%3Acreated-desc+).
+  - type: markdown
+    attributes:
+      value: >
+        Security vulnerabilities must not be reported here. Use the private [security advisory form](https://github.com/bunkerity/terraform-provider-bunkerweb/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Concise description of what you're trying to do, the expected behavior and the current bug.
+      placeholder: Describe the bug, the expected behavior and the current behavior
+    validations:
+      required: true
+  - type: textarea
+    id: how-to-reproduce
+    attributes:
+      label: How to reproduce?
+      description: Concise description of how to reproduce the issue, ideally with the smallest configuration that shows it.
+      placeholder: Describe how to reproduce the issue
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Terraform or OpenTofu configuration
+      description: |
+        Please copy and paste the relevant resources, data sources and provider block.
+        ⚠️ DON'T FORGET TO REMOVE TOKENS, PASSWORDS AND PRIVATE ADDRESSES ! ⚠️
+      placeholder: Configuration
+      render: hcl
+  - type: textarea
+    id: error
+    attributes:
+      label: Error and relevant log output
+      description: |
+        Please copy and paste the error message and any relevant log output (`TF_LOG=DEBUG` helps). This will be automatically formatted into code, so no need for backticks.
+        ⚠️ DON'T FORGET TO REMOVE TOKENS, PASSWORDS AND PRIVATE ADDRESSES ! ⚠️
+      placeholder: Error or log output
+      render: shell
+  - type: input
+    id: provider-version
+    attributes:
+      label: Provider version
+      description: Version of the `bunkerity/bunkerweb` provider (see `terraform version` or `.terraform.lock.hcl`).
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: terraform-version
+    attributes:
+      label: Terraform or OpenTofu version
+      description: Output of `terraform version` or `tofu version`.
+      placeholder: "Terraform v1.12.0"
+    validations:
+      required: true
+  - type: input
+    id: bunkerweb-version
+    attributes:
+      label: BunkerWeb version
+      description: What version of BunkerWeb does the API belong to?
+      placeholder: "1.6.0"
+    validations:
+      required: true
+  - type: checkboxes
+    id: removed-private-data
+    attributes:
+      label: Removed private data
+      description: |
+        We are not responsible for any private data that may be inadvertently included in the configuration or logs.
+      options:
+        - label: I have removed all tokens, passwords and private data from the configuration and the logs
+          required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Code of Conduct
+      description: By submitting this issue, you agree to follow our [Code of Conduct](https://github.com/bunkerity/terraform-provider-bunkerweb/blob/main/.github/CODE_OF_CONDUCT.md)
+      options:
+        - label: I agree to follow this project's Code of Conduct
+          required: true
