@@ -1,0 +1,19 @@
+.github/workflows/scorecards-analysis.yml
+  s_cedd52633b7876::t_34549ff3957e9c 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c237e2094d6d94736a2353a9a42d45ade8c8b725",
+  "prompts": {},
+  "sessions": {
+    "s_cedd52633b7876": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "15ee0b3e-63a4-4c4c-8026-a665af90d083",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "TheophileDiot <tdiot@bunkerity.com>"
+    }
+  }
+}
