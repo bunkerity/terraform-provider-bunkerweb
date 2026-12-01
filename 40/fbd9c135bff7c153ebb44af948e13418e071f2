@@ -1,0 +1,19 @@
+.github/workflows/issue-comment-triage.yml
+  s_cedd52633b7876::t_d3dd95ee51d4fc 3-5,12-13,17-21,28,32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "40fbd9c135bff7c153ebb44af948e13418e071f2",
+  "prompts": {},
+  "sessions": {
+    "s_cedd52633b7876": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "15ee0b3e-63a4-4c4c-8026-a665af90d083",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "TheophileDiot <tdiot@bunkerity.com>"
+    }
+  }
+}
