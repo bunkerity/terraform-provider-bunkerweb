@@ -1,0 +1,21 @@
+README.md
+  s_539aadf17c4847::t_bb07df817d1164 28
+.github/workflows/test.yml
+  s_539aadf17c4847::t_bb07df817d1164 112-148,154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d6772e67d0470001f0d8b0f03487c503b8e5cc1c",
+  "prompts": {},
+  "sessions": {
+    "s_539aadf17c4847": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9eae117b-8057-4ddf-9aa3-0e6362c7a11a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "TheophileDiot <tdiot@bunkerity.com>"
+    }
+  }
+}
