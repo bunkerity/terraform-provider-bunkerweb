@@ -25,7 +25,7 @@
 
 [BunkerWeb](https://www.bunkerweb.io/) is an open-source WAF you already configure through an API. This provider puts that API behind Terraform, so a site, a ban, a ModSecurity rule or a plugin becomes a resource you review in a pull request, plan and apply. One-shot actions, such as reloading an instance or triggering a scheduler job, run as ephemeral resources and never reach state.
 
-Install it from the registry as `bunkerity/bunkerweb`. It needs Terraform 1.8 or later, and 1.10 or later for ephemeral resources. Building from source needs the Go version in `go.mod`.
+Install it from the registry as `bunkerity/bunkerweb`. It needs Terraform 1.8 or later, and 1.10 or later for ephemeral resources. CI also runs the acceptance tests on OpenTofu 1.12 and later. Building from source needs the Go version in `go.mod`.
 
 ## What it manages
 

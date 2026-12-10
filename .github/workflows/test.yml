@@ -109,12 +109,49 @@ jobs:
         run: go test -v -cover ./internal/provider/
         timeout-minutes: 10
 
+  # Same acceptance suite with OpenTofu as the CLI. 1.12.0 is the floor: on OpenTofu 1.11 the
+  # plan JSON lists ephemeral resources in `resource_changes` (action "open"), which
+  # terraform-plugin-testing reads as a non-empty plan, so the five ephemeral-only tests fail
+  # there although `tofu plan` reports no changes. The provider itself works on 1.11.
+  test-opentofu:
+    name: OpenTofu Provider Acceptance Tests
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        opentofu:
+          - '1.12.0'   # floor for the acceptance harness (see above)
+          # renovate-track: opentofu/opentofu
+          - '1.13.11'  # latest stable OpenTofu CLI; custom manager keeps this current (floor leg above stays static)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+      # provider_acceptance_tests exports TF_ACC=1, TF_ACC_PROVIDER_HOST=registry.opentofu.org,
+      # TF_ACC_PROVIDER_NAMESPACE=hashicorp and TF_ACC_TERRAFORM_PATH (the tofu binary).
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: ${{ matrix.opentofu }}
+          tofu_wrapper: false
+          provider_acceptance_tests: true
+      - run: go mod download
+      - run: go test -v -cover ./internal/provider/
+        timeout-minutes: 10
+
   # One stable name for the branch ruleset's required check, whatever the matrix holds.
   # `if: always()` runs it after a failed or cancelled need, which a skipped job would not.
   tests-passed:
     name: Tests passed
     if: always()
-    needs: [build, generate, test]
+    needs: [build, generate, test, test-opentofu]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
