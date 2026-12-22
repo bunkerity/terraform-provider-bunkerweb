@@ -90,7 +90,7 @@ jobs:
           - '1.10.*'   # ephemeral resources GA gate
           - '1.12.*'
           # renovate-track: hashicorp/terraform
-          - '1.17.2'   # latest stable Terraform CLI; custom manager keeps this current (floor/gate legs above stay static)
+          - '1.17.3'   # latest stable Terraform CLI; custom manager keeps this current (floor/gate legs above stay static)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
